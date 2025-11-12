@@ -4,44 +4,36 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const city = searchParams.get("city");
 
-  // Validasi parameter city
   if (!city) {
     return NextResponse.json(
-      { error: "Parameter city diperlukan" },
+      { error: "City parameter is required" },
       { status: 400 }
     );
   }
 
   try {
-    // Get API key from server-side environment variable
-    const apiKey = process.env.W_API;
-
+    const apiKey = process.env.OPENWEATHER_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: "API key not configured" },
+        { error: "OpenWeather API key is not configured" },
         { status: 500 }
       );
     }
-
-    // Fetch data dari OpenWeather API
-    const response = await fetch(
+    const res = await fetch(
       `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
         city
       )}&appid=${apiKey}&units=metric`
     );
 
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: "Kota tidak ditemukan" },
-        { status: 404 }
-      );
+    if (!res.ok) {
+      return NextResponse.json({ error: "City not found" }, { status: 404 });
     }
 
-    const data = await response.json();
+    const data = await res.json();
     return NextResponse.json(data);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { error: "Gagal mengambil data cuaca" },
+      { error: "Failed to fetch weather data" },
       { status: 500 }
     );
   }
